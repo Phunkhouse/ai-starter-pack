@@ -21,6 +21,7 @@ services:
       VIKUNJA_DATABASE_PATH: /db/vikunja.db
       VIKUNJA_FILES_BASEPATH: /app/vikunja/files
       VIKUNJA_REDIS_ENABLED: "false"
+      # To send email, follow "Email reminders" in the README: SMTP also needs the egress network.
       VIKUNJA_MAILER_ENABLED: "false"
     volumes:
       - ./data/db:/db

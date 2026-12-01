@@ -4,15 +4,16 @@ Optional self-hosted work queue when ideas and findings arrive faster than the o
 
 ## Quick path
 
-Each step links to the section that holds its details and caveats. Steps 1–4 and 6 are owner actions.
+Each step links to the section that holds its details and caveats. Steps 1–4, 6 and 7 are owner actions. **Adding a project to an existing instance?** Start at [For each new project](#for-each-new-project).
 
 1. Check the version, architecture and capacity limits: [Reference and architecture](#reference-and-architecture).
 2. Deploy Vikunja behind Cloudflare Access with the example compose file, configuring Access before publishing the tunnel: [Owner deployment checklist](#owner-deployment-checklist).
 3. Create the project, Kanban buckets, labels and one bot identity per agent with a narrow, expiring token: [Projects, bots and narrow tokens](#projects-bots-and-narrow-tokens).
 4. Store each bot's credentials in Keychain and register the MCP server in Claude Code or Codex: [Agent clients](#agent-clients-local-secrets-explicit-writes).
 5. Paste the [project snippet](AGENTS-section.md) into the target `AGENTS.md` with real IDs. Optionally install the `task-sync` skill and reminder hook: [Lifecycle skill](#lifecycle-skill-and-reminder-hook-optional).
-6. Set up backups and complete one restore drill before relying on them: [Backups and restore drill](#backups-and-restore-drill).
-7. Run the access, permission and conflict checks before enabling agents: [Verification and operations](#verification-and-operations).
+6. Subscribe to the project and test a reminder; set up email first if you want it: [Email reminders](#email-reminders-optional) and [For each new project](#for-each-new-project).
+7. Set up backups and complete one restore drill before relying on them: [Backups and restore drill](#backups-and-restore-drill).
+8. Run the access, permission and conflict checks before enabling agents: [Verification and operations](#verification-and-operations).
 
 ## Reference and architecture
 
@@ -115,6 +116,45 @@ The `if` filter is best-effort per the [hooks reference](https://code.claude.com
 
 **Prompts:** keeping the board current without the owner approving each write means allowing the Vikunja tools in the client (`"allow": ["mcp__vikunja__*"]` in Claude Code), `do_action` included. Do this only when the bot's token is narrow (no deletes, no project or label administration), because the token is then the real limit. Otherwise keep `do_action` prompted, as above.
 
+## Email reminders (optional)
+
+Reminder emails need three things: the server's mailer, the person's own email setting, and that the person follows the task. A successful test email proves only the first. If only the first or second is missing, the reminder still appears in the app; someone who does not follow the task gets nothing.
+
+**Once per instance (owner):**
+
+1. Create a mailbox used only for this, such as `tasks@example.com`: its SMTP password can usually read its mail too. Check SPF, DKIM and DMARC for its domain.
+2. In the compose file, replace `VIKUNJA_MAILER_ENABLED: "false"` with the settings below. Use your provider's host and port; this example is for port 465 with implicit TLS. The sender must be a plain address: v2.8.0 rejected `Name <address>` with "no FROM address set". Put the password only in the root-owned `.env`, in single quotes so Compose does not expand a `$`. This recipe's backup includes `.env`, so it will contain the password too.
+
+   ```yaml
+   VIKUNJA_MAILER_ENABLED: "true"
+   VIKUNJA_MAILER_HOST: smtp.example.com
+   VIKUNJA_MAILER_PORT: "465"
+   VIKUNJA_MAILER_FORCESSL: "true"
+   VIKUNJA_MAILER_AUTHTYPE: plain
+   VIKUNJA_MAILER_USERNAME: tasks@example.com
+   VIKUNJA_MAILER_PASSWORD: ${VIKUNJA_MAILER_PASSWORD:?Set the mailbox password}
+   VIKUNJA_MAILER_FROMEMAIL: tasks@example.com
+   ```
+
+3. Let Vikunja reach the SMTP server. The example's `app` network is `internal`, so the service has no outbound access: change its `networks` to `[app, egress]`. This allows all outbound traffic, not only SMTP; restrict it at the host firewall if that matters. Still publish no port.
+4. Recreate the service, then run `docker compose exec vikunja /app/vikunja/vikunja testmail '<OWNER_EMAIL>'`. Check that the message arrives, and that its headers show `dkim=pass`.
+
+**Once per account:**
+
+- **Owner:** under **Settings → General**, turn on **Send me reminders for tasks via email** and save. It is **off** for new accounts unless the server sets `defaultsettings.email_reminders_enabled`, which also applies to bots created with `user create`. The daily overdue summary is a separate setting, on by default. It covers only tasks you follow that were due before its send time.
+- **Each bot created with `user create`:** leave email reminders off, and turn off **Send me a summary of my undone overdue tasks every day**. Other notifications can still be emailed, so a bot address without a mailbox can bounce. Reminders and the summary skip Vikunja's own Bot Users.
+
+Reminders go to a task's followers. Creating a task follows it, so when a bot creates one, the owner does not follow it unless they also follow its project: see [For each new project](#for-each-new-project). [Reminders](https://github.com/go-vikunja/vikunja/blob/v2.8.0/pkg/models/task_reminder.go), [overdue summary](https://github.com/go-vikunja/vikunja/blob/v2.8.0/pkg/models/task_overdue_reminder.go), [email check](https://github.com/go-vikunja/vikunja/blob/v2.8.0/pkg/models/notifications.go), [new-account defaults](https://github.com/go-vikunja/vikunja/blob/v2.8.0/pkg/user/user_create.go), [subscriptions](https://github.com/go-vikunja/vikunja/blob/v2.8.0/pkg/models/subscription.go) (read 2026-12-01).
+
+## For each new project
+
+Also use this list when the instance already exists. An agent setting up the project includes it in its plan and handoff, and keeps the unconfirmed steps as pending owner actions in `docs/STATUS.md` (or the handoff, if the project has no such file). Only the owner can confirm steps 2 to 4; the agent does not do them or mark them done.
+
+1. Set up the project, its columns, sharing and labels: [Projects, bots and narrow tokens](#projects-bots-and-narrow-tokens). Put its IDs in the [project snippet](AGENTS-section.md).
+2. **Subscribe to the project as the owner**: its **⋯** menu → **Subscribe**. This covers its tasks, including those bots create later, and also brings their other notifications, such as new comments. A task's own subscription takes precedence over the project's.
+3. If you want email, check that [Email reminders](#email-reminders-optional) is set up. The server and account parts are needed only once; step 2 is needed for every project.
+4. **Test it with a task a bot created.** Add a reminder a few minutes ahead and check that the email arrives. A task you created yourself does not test step 2. Without email, check the in-app notification instead.
+
 ## Backups and restore drill
 
 SQLite uses WAL. Never copy just `vikunja.db` from a running app: freeze the writer and copy the whole DB directory, WAL/SHM if present, and uploads as one consistent set. [Database source](https://github.com/go-vikunja/vikunja/blob/v2.8.0/pkg/db/db.go) (read 2026-11-18). Outage is copy duration, not a promised one second.
@@ -123,7 +163,7 @@ Install Bash, `flock`, curl, tar and restic on the Linux host. Install [backup.s
 
 Create `/etc/vikunja-backup.env` mode 600 with `COMPOSE_DIR=/opt/vikunja`, `RESTIC_REPOSITORY=s3:https://<S3_ENDPOINT>/<BUCKET_ID>/<PREFIX>`, `RESTIC_PASSWORD_FILE=<PRIVATE_PASSWORD_FILE>`, the backend's scoped `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` and optional `HEALTHCHECKS_URL=<PRIVATE_PING_URL>`. Use a separate S3-compatible bucket/key limited to that bucket/prefix and restic's required list/read/write permissions. Keep encryption-password recovery and S3 credentials outside the deployment backup. Do not commit that environment file. Initialize the restic repository once in a protected owner shell, validate a backup manually, then `systemctl daemon-reload` and `systemctl enable --now vikunja-backup.timer`.
 
-The snapshot contains **secrets** from `.env`, including the service secret and connector token: restrict local staging and remote access and rely on restic encryption, not bucket privacy alone. The script sends Healthchecks start/success/failure without uploading logs; configure a missing-ping alert. An unreachable Healthchecks endpoint does not stop the backup, but a failed success ping still marks the run failed. Check `systemctl status`, `journalctl` privately, snapshots and periodic `restic check`; set retention and restore frequency as owner policy. [Restic backend/password documentation](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html), [Healthchecks signals](https://healthchecks.io/docs/http_api/) (read 2026-11-18).
+The snapshot contains **secrets** from `.env`, including the service secret, the connector token and any mailbox password: restrict local staging and remote access and rely on restic encryption, not bucket privacy alone. The script sends Healthchecks start/success/failure without uploading logs; configure a missing-ping alert. An unreachable Healthchecks endpoint does not stop the backup, but a failed success ping still marks the run failed. Check `systemctl status`, `journalctl` privately, snapshots and periodic `restic check`; set retention and restore frequency as owner policy. [Restic backend/password documentation](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html), [Healthchecks signals](https://healthchecks.io/docs/http_api/) (read 2026-11-18).
 
 Test recovery **before relying on backups**:
 
