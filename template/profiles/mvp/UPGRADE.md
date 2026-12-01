@@ -24,7 +24,7 @@ Change nothing in this step.
 5. Inspect any existing CI: each workflow's triggers and PR event types, whether and how it skips draft PRs, its job names (the checks branch protection may require), and the validation commands it runs compared with the verify command. Separate the PR validation jobs, which validate a PR's revision, from every other job, such as deployments, migrations, post-merge or scheduled work, and note the workflow-level settings they share: triggers, `concurrency` and cancellation, `permissions`. Report how the PR validation differs from each CI strategy, and flag any shared setting the chosen strategy would have to change in a way that affects the other jobs, so the owner chooses with the current setup in view.
 6. If the project's core `AGENTS.md` sections differ from the pack's current `template/core/AGENTS.md`, list the differences. Updating them is a separate owner decision, not part of this upgrade.
 7. Collect the owner's decisions in one list:
-   - the backlog's home: `docs/BACKLOG.md`, the Vikunja queue or GitHub issues;
+   - the backlog's home: `docs/BACKLOG.md`, the Vikunja queue or GitHub issues. For Vikunja, also list its [steps for each new project](../../../recipes/vikunja-task-queue/README.md#for-each-new-project), and keep the unconfirmed ones as pending owner actions in `docs/STATUS.md`;
    - the CI strategy, Standard or Budget-conscious, and the merge rule;
    - for each open acceptance criterion, by id, whether it stays as current scope or moves to the backlog;
    - which Sprint decisions deserve a decision record;

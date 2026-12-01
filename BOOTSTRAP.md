@@ -29,6 +29,7 @@ Report a concise plan and wait for my approval before changing anything. Include
 - the CI plan: current provider, triggers, required checks, branch protections, local/cloud differences and any merge queue, and how the chosen strategy (Standard when unspecified) would be applied without reducing pre-merge coverage or disabling security, migration or deployment workflows;
 - the scalability and cost relevance assessment, unless omitted, and whether you recommend running Planning now;
 - if the project uses Vercel with Budget-conscious CI, an offer of vercel-deployment-budget after its preview-dependency review;
+- if the project uses the Vikunja queue (as a recipe or the MVP backlog), the owner steps from "For each new project" in recipes/vikunja-task-queue/README.md, even when the Vikunja instance already exists;
 - external integrations and repository secrets the owner must set up, the checks you would run, and any conflicts or product choices that need my input.
 
 3. Apply the approved plan
@@ -42,6 +43,8 @@ For MVP, also:
 - If there is no remote yet, say so in AGENTS.md's Git remote section, do not add one or push, and list creating the repository, pushing, branch protection and the first hosted CI run as pending owner actions. Until then the MVP rule "independent CI before merge" cannot be met.
 - Commit the setup, run verify on that commit, and record it in docs/STATUS.md with the revision; a later commit that changes only STATUS.md does not make that verification stale. Record hosted CI separately from local verification: write "not run" only when no hosted run has started. Otherwise record what was observed (passed, failed, pending, cancelled or skipped), the revision it ran on and a link to the run when available. A failed, pending, cancelled or skipped run does not satisfy the merge gate: merge still needs every required hosted check to pass on the current PR revision.
 - List every choice still open for me (for example hosting, the merge rule if I gave none, or assumptions without a way to confirm them) under "Blockers and open questions" in docs/STATUS.md, and repeat them in your handoff.
+
+If the project uses the Vikunja queue, remind me of the steps in "For each new project" in its recipe: subscribing to the project, the email reminder settings if I want email, and the test with a task a bot created. Keep the ones I have not confirmed as pending owner actions in docs/STATUS.md, and repeat them in your handoff. Do not do them for me or assume they are done.
 
 Run audits only as their recipes describe: each external skill writes only its report under docs/audits/, and a missing skill is reported, not simulated. Present their findings before any separate implementation or SPEC/milestone update.
 
