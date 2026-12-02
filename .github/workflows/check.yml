@@ -35,6 +35,11 @@ jobs:
           python3 scripts/check-production-parity.py --self-test
           python3 scripts/check-production-parity.py
 
+      - name: Site
+        run: |
+          python3 scripts/site-recipes.py --self-test
+          ./scripts/build-site.sh "$RUNNER_TEMP/_site"
+
       - name: Shell scripts
         run: git ls-files -z '*.sh' | xargs -0 shellcheck
 

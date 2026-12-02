@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- The First light mark with heavier strokes and a larger sun so it holds at 16 px. -->
+  <style>
+    .ink { stroke: #132228; } .sun { fill: #FFB21E; }
+    @media (prefers-color-scheme: dark) { .ink { stroke: #E7F0F1; } .sun { fill: #FFC247; } }
+  </style>
+  <path class="ink" d="M4 42h12.5v-10.5h11.5v-10.5h11" fill="none" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle class="sun" cx="38.5" cy="9.5" r="6.6"/>
+</svg>
