@@ -26,6 +26,7 @@ A Sprint project that keeps going follows the [upgrade guide](UPGRADE.md) instea
 - **Opt-in:** [Claude PR review](../../../recipes/claude-pr-review/README.md), when the owner selects it.
 - **Offered with the first database migration:** [seed data](../../../recipes/seed-data/README.md).
 - **Offered at setup:** [scalability and cost planning](../../../recipes/scalability-planning/README.md) and [legal planning](../../../recipes/legal-planning/README.md).
+- **Offered at setup when the project has a web UI in React or Astro:** [Subfloor UI foundation](../../../recipes/subfloor-ui/README.md).
 - **Audits:** risk-based. `audit-security` and `audit-correctness` after a significant feature, and `audit-production` with `audit-security` before the first real users. The same pair is the readiness review before moving to Production.
 
 ## When it is ready for Production

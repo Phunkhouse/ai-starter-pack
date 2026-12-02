@@ -30,4 +30,5 @@ An MVP project moves here with the [upgrade guide](UPGRADE.md): a read-only gap 
 - **Opt-in:** [Claude PR review](../../../recipes/claude-pr-review/README.md), when the owner selects it in the bootstrap prompt.
 - **Offered with the first database migration:** [seed data](../../../recipes/seed-data/README.md).
 - **Offered at setup:** [scalability and cost planning](../../../recipes/scalability-planning/README.md) and [legal planning](../../../recipes/legal-planning/README.md).
+- **Offered at setup when the project has a web UI in React or Astro:** [Subfloor UI foundation](../../../recipes/subfloor-ui/README.md).
 - **Audits:** the AI Audit Toolkit's full set, repeated after material changes, with `audit-production` and `audit-security` before each major release.

@@ -31,6 +31,7 @@ A fixed LAN IP may change. If that becomes a problem, use a stable local hostnam
 
 - CSS Modules plus SCSS are a suitable default when the project needs component-scoped styles and a few Sass utilities. Install `sass` only if selected. Next.js supports `.module.scss` after installing it.
 - Put design tokens in CSS custom properties. Keep global CSS to tokens, resets and document-level defaults; put component styles beside components.
+- For overlays, menus, form fields and buttons, consider the [Subfloor UI recipe](../subfloor-ui/README.md) instead of building them; if adopted, its rules decide how the generated global CSS must change.
 - Use semantic elements, visible `:focus-visible` states and responsive layouts. Decide whether the project needs i18n before placing interface text directly in components.
 
 ## Tests
