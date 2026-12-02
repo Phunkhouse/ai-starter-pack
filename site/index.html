@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Starter Pack</title>
+<meta name="description" content="Governance profiles, stack recipes and AGENTS.md templates for starting an app with Claude Code or Codex.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F1F6F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E171A" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI Starter Pack">
+<meta property="og:description" content="Every new app starts with its rules in place.">
+<meta property="og:image" content="https://phunkhouse.github.io/ai-starter-pack/assets/social-card.png">
+<meta property="og:url" content="https://phunkhouse.github.io/ai-starter-pack/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 48 48">
+    <!-- "First light": three steps up (Sprint, MVP, Production) with the sun rising over the last one. -->
+    <path d="M5 41.5h12v-10h11v-10h11" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="38" cy="10" r="5.4" style="fill: var(--sun)"/>
+  </symbol>
+  <symbol id="b-s" viewBox="0 0 32 32"><path d="M5 26h22" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="5" y="18" width="7" height="8" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="b-m" viewBox="0 0 32 32"><path d="M5 26h22" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="5" y="18" width="7" height="8" rx="1.5" fill="currentColor" opacity=".45"/><rect x="13" y="12" width="7" height="14" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="b-p" viewBox="0 0 32 32"><path d="M5 26h22" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="5" y="18" width="7" height="8" rx="1.5" fill="currentColor" opacity=".45"/><rect x="13" y="12" width="7" height="14" rx="1.5" fill="currentColor" opacity=".45"/><rect x="21" y="6" width="7" height="20" rx="1.5" fill="currentColor"/></symbol>
+</svg>
+
+<div class="sky">
+<header><div class="wrap">
+  <a class="brand" href="#top"><svg><use href="#logo"/></svg>AI Starter Pack</a>
+  <nav><a href="#flow">How it starts</a><a href="#picker">Pick a profile</a><a href="#recipes">Recipes</a><a href="#family">The family</a><a href="https://github.com/Phunkhouse/ai-starter-pack">GitHub</a></nav>
+</div></header>
+
+<section class="hero" id="top"><div class="wrap">
+  <div>
+    <h1>Every new app starts <em>with its rules in place.</em></h1>
+    <p class="lede">Governance profiles, stack recipes and <code>AGENTS.md</code> templates for Claude Code and Codex. Pick how much process the project needs, and the first commit already says how it gets built, checked and handed over.</p>
+    <div class="actions">
+      <a class="btn primary" href="#picker">Pick a profile</a>
+      <a class="btn" href="https://github.com/Phunkhouse/ai-starter-pack/blob/main/BOOTSTRAP.md">Read the bootstrap prompt</a>
+    </div>
+  </div>
+  <div class="doc" aria-label="Example of a filled-in AGENTS.md Governance section">
+    <div class="doc-tab"><span class="file">AGENTS.md</span><span class="pill go dot">verify passed · 85f9f0f</span></div>
+    <div class="doc-body">
+      <h4>Governance</h4>
+      <ul>
+        <li>Profile: <code>MVP</code>, from starter pack <code>85f9f0f</code>, with recipes <code>next-fullstack, ci-strategy, seed-data</code>.</li>
+        <li>Risk triggers that apply: <code>Has sign-in, Has real users</code>. Overrides: <code>none</code>.</li>
+        <li>Only the owner changes the profile or an override.</li>
+      </ul>
+    </div>
+    <div class="steps3" aria-hidden="true"><div class="s">Sprint</div><div class="m on">MVP</div><div class="p">Production</div></div>
+  </div>
+</div></section>
+</div>
+
+<main>
+<section class="band" id="flow"><div class="wrap">
+  <div class="section-head">
+    <h2>Your agent sets it up. You approve the plan.</h2>
+    <p>Paste <code>BOOTSTRAP.md</code> into Claude Code or Codex in the new repository. The agent reads the pack, proposes exactly what it will copy and merge, and waits. Nothing changes until you say yes.</p>
+  </div>
+  <div class="flow">
+    <div class="step"><span class="n">1</span><strong>Read</strong><p>The core, your profile, the CI strategy and every recipe you chose.</p></div>
+    <div class="step"><span class="n">2</span><strong>Plan</strong><p>Files to copy or merge, risk triggers, CI plan, owner actions and open choices.</p></div>
+    <div class="step you"><span class="n">3</span><strong>You approve</strong><p>Or change the plan. The agent waits.</p></div>
+    <div class="step"><span class="n">4</span><strong>Apply</strong><p>Writes <code>SPEC.md</code>, <code>STATUS.md</code> and the Governance section, then runs the checks.</p></div>
+    <div class="step"><span class="n">5</span><strong>Push</strong><p>Over SSH through your host alias, one pull request at a time.</p></div>
+    <div class="step you"><span class="n">6</span><strong>You merge</strong><p>Unless your MVP merge rule hands it to the agent after CI passes.</p></div>
+    <div class="bracket">one prompt, the same every time</div>
+  </div>
+  <p class="note">A Sprint uses the shorter prompt in its profile: setup ends with a passing <code>verify</code> and one approval, and tests come right after.</p>
+</div></section>
+
+<section class="band" id="picker"><div class="wrap">
+  <div class="section-head">
+    <h2>How much process does this project need?</h2>
+    <p>Every profile gets the same core: one source of truth, facts marked confirmed or assumed, a handover file and the risk triggers. A profile adds only what the project's horizon needs. Answer for the app you're about to start.</p>
+  </div>
+  <div class="picker">
+    <form class="ask" id="ask">
+      <fieldset class="q">
+        <legend>How long will it live?</legend>
+        <div class="horizon">
+          <label><input type="radio" name="h" id="h-s" value="0"><span>Hours to days<small>assignment, hackathon</small></span></label>
+          <label><input type="radio" name="h" id="h-m" value="1" checked><span>Weeks to months<small>discovery, iteration</small></span></label>
+          <label><input type="radio" name="h" id="h-p" value="2"><span>Long-lived<small>users depend on it</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset class="q">
+        <legend>What does it have?</legend>
+        <div class="checks">
+          <label><input type="checkbox" id="t-next" checked>A TypeScript Next.js app</label>
+          <label><input type="checkbox" id="t-db" checked>A database</label>
+          <label><input type="checkbox" id="t-ui" checked>A web UI in React or Astro</label>
+          <label><input type="checkbox" id="t-open">A problem, users or scope that aren't settled</label>
+        </div>
+      </fieldset>
+      <fieldset class="q">
+        <legend>Which risks apply?</legend>
+        <div class="checks" id="risk-boxes"></div>
+      </fieldset>
+    </form>
+    <div class="answer" aria-live="polite">
+      <div class="verdict">
+        <div class="badge" id="badge"><svg><use id="badge-use" href="#b-m"/></svg></div>
+        <div><span class="eyebrow">Your profile</span><h3 id="p-name">MVP</h3><p id="p-for"></p></div>
+      </div>
+      <p class="adds" id="p-adds"></p>
+      <div class="groups" id="groups"></div>
+      <div class="group"><span class="eyebrow">Risk controls, in any profile</span><div class="risks" id="risks"></div></div>
+      <div class="gov">
+        <div class="gov-bar"><span>AGENTS.md · Governance</span><button class="copy" type="button" id="copy-gov">Copy</button></div>
+        <pre id="gov"></pre>
+      </div>
+      <p class="fineprint">Only the owner changes the profile. A project without a Governance section is treated as Production.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="recipes"><div class="wrap">
+  <div class="section-head">
+    <h2>Recipes, when the project needs them</h2>
+    <p>One stack recipe, and optional ones you add when the project needs them. Each brings files to copy, examples to adapt or an <code>AGENTS-section.md</code> to paste, and its README holds its own conditions and caveats.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Show recipes for a profile">
+    <button class="chip" data-f="all" aria-pressed="true">All profiles</button>
+    <button class="chip" data-f="0" aria-pressed="false">Sprint</button>
+    <button class="chip" data-f="1" aria-pressed="false">MVP</button>
+    <button class="chip" data-f="2" aria-pressed="false">Production</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Recipe</th><th>Use when</th><th data-c="0">Sprint</th><th data-c="1">MVP</th><th data-c="2">Production</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="legend">
+    <span><span class="st st-default">default</span> part of setup</span>
+    <span><span class="st st-offered">offered</span> proposed at the stated moment</span>
+    <span><span class="st st-opt-in">opt-in</span> only when you select it</span>
+    <span><span class="st st-when">when needed</span> adopted when its condition arises</span>
+  </div>
+</div></section>
+
+<section class="band" id="family"><div class="wrap">
+  <div class="section-head">
+    <h2>One of a family</h2>
+    <p>The starter pack decides how a project is built. Its recipes call on the toolkits around it, each a set of skills for Claude Code and Codex.</p>
+  </div>
+  <div class="family">
+    <div><span class="role">Before</span><h3>AI Discovery Toolkit</h3><p>Frames the problem and decides what to build, or whether to. Its handover becomes the first SPEC.</p><a href="https://github.com/Phunkhouse/ai-discovery-toolkit">ai-discovery-toolkit</a></div>
+    <div class="here"><span class="role">You are here</span><h3>AI Starter Pack</h3><p>Profiles, recipes and the <code>AGENTS.md</code> every project starts from.</p><a href="https://github.com/Phunkhouse/ai-starter-pack">ai-starter-pack</a></div>
+    <div><span class="role">Interface</span><h3>Subfloor</h3><p>Accessible basic components with almost no look of their own. The project puts its design on top.</p><a href="https://phunkhouse.github.io/subfloor/">phunkhouse.github.io/subfloor</a></div>
+    <div><span class="role">Checking</span><h3>AI Audit Toolkit</h3><p>Evidence-based audits: security, correctness, performance, legal and more. Never edits code.</p><a href="https://phunkhouse.github.io/ai-audit-toolkit/">phunkhouse.github.io/ai-audit-toolkit</a></div>
+    <div><span class="role">Measuring</span><h3>AI Eval Toolkit</h3><p>Deterministic-first evaluation of features built on language models, with honest reports.</p><a href="https://github.com/Phunkhouse/ai-eval-toolkit">ai-eval-toolkit</a></div>
+    <div><span class="role">Telling people</span><h3>AI Social Toolkit</h3><p>Plans and writes a week of posts, then leaves them as drafts for you to publish.</p><a href="https://phunkhouse.github.io/ai-social-toolkit/">phunkhouse.github.io/ai-social-toolkit</a></div>
+  </div>
+</div></section>
+
+<section class="band" id="start"><div class="wrap start">
+  <div>
+    <h2>Start the next project</h2>
+    <div class="cmd"><code>git clone https://github.com/Phunkhouse/ai-starter-pack.git</code><button class="copy" type="button" data-copy>Copy</button></div>
+    <div class="cmd"><code>git -C ai-starter-pack rev-parse --short HEAD</code><button class="copy" type="button" data-copy>Copy</button></div>
+  </div>
+  <ol>
+    <li><strong>Pick a profile</strong> above, and note the recipes it suggests.</li>
+    <li><strong>Create the app</strong> with its official generator, then open your agent in the new repository.</li>
+    <li><strong>Paste <code>BOOTSTRAP.md</code></strong> with your paths, SSH remote, profile and recipes filled in.</li>
+    <li><strong>Approve the plan</strong>, review the first pull request and merge it. The project is ready to build.</li>
+  </ol>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>AI Starter Pack · <a href="https://github.com/Phunkhouse/ai-starter-pack">source on GitHub</a></span>
+  <span>No tracking on this page. Examples use invented data.</span>
+</div></footer>
+
+<script src="recipes.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="AI Starter Pack">
+  <!-- "First light": three steps up, one for each profile (Sprint, MVP, Production),
+       with the sun rising over the last one. -->
+  <style>
+    .ink { stroke: #132228; } .sun { fill: #FFB21E; }
+    @media (prefers-color-scheme: dark) { .ink { stroke: #E7F0F1; } .sun { fill: #FFC247; } }
+  </style>
+  <path class="ink" d="M5 41.5h12v-10h11v-10h11" fill="none" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle class="sun" cx="38" cy="10" r="5.4"/>
+</svg>

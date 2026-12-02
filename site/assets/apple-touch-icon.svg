@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <!-- Source for apple-touch-icon.png (iOS Safari Favourites and home screen).
+       iOS needs an opaque square and rounds the corners itself, so no transparency and no own radius. -->
+  <defs>
+    <radialGradient id="glow" cx="0.74" cy="0.26" r="0.6">
+      <stop offset="0" stop-color="#FFD27A" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#F1F6F7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="180" height="180" fill="#F1F6F7"/>
+  <rect width="180" height="180" fill="url(#glow)"/>
+  <g transform="translate(30 30) scale(2.5)">
+    <path d="M5 41.5h12v-10h11v-10h11" fill="none" stroke="#132228" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="38" cy="10" r="5.4" fill="#FFB21E"/>
+  </g>
+</svg>
