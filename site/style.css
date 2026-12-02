@@ -182,10 +182,14 @@ td.dim, th.dim { opacity: .35; }
 .family { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .family > div { display: grid; gap: 8px; align-content: start; border-top: 2px solid var(--ink); padding-top: 14px; min-width: 0; }
 .family > div.here { border-top-color: var(--sun); }
+.family .mark { width: 40px; height: 40px; margin-bottom: 4px; }
 .family .role { font: 500 .72rem/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .family .here .role { color: var(--sun-text); }
 .family p { color: var(--muted); font-size: .92rem; }
-.family a { font-size: .85rem; font-family: var(--font-mono); }
+.family .btn.link { justify-self: start; margin-top: 6px; padding: 9px 15px; font-size: .88rem; }
+.family .btn.link::after { content: "\2197"; color: var(--sun-text); }
+.family .here .btn.link { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.family .here .btn.link::after { color: var(--sun); }
 
 /* start */
 .start { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
