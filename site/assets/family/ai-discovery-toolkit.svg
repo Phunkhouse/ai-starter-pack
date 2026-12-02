@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="AI Discovery Toolkit">
+  <!-- "Prism", run backwards: scattered inputs go in, one clear line comes out.
+       Discovery turns a request, opinions and evidence into one problem worth solving. -->
+  <style>
+    .ink { stroke: #16181F; } .accent { stroke: #2F4FD0; }
+    @media (prefers-color-scheme: dark) { .ink { stroke: #E8EAF0; } .accent { stroke: #8FA5FF; } }
+  </style>
+  <g class="ink" fill="none" stroke-width="3" stroke-linecap="round">
+    <path d="M3 20H16"/><path d="M3 26H13"/><path d="M3 32H10"/>
+  </g>
+  <path class="ink" d="M24 8L40 38H8Z" fill="none" stroke-width="3.6" stroke-linejoin="round"/>
+  <path class="accent" d="M34 26H45" fill="none" stroke-width="3.8" stroke-linecap="round"/>
+</svg>
