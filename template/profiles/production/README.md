@@ -31,4 +31,5 @@ An MVP project moves here with the [upgrade guide](UPGRADE.md): a read-only gap 
 - **Offered with the first database migration:** [seed data](../../../recipes/seed-data/README.md).
 - **Offered at setup:** [scalability and cost planning](../../../recipes/scalability-planning/README.md) and [legal planning](../../../recipes/legal-planning/README.md).
 - **Offered at setup when the project has a web UI in React or Astro:** [Subfloor UI foundation](../../../recipes/subfloor-ui/README.md).
+- **Offered at setup when the repository is private:** [self-hosted runner](../../../recipes/self-hosted-runner/README.md), on a local VM on the owner's Mac or a cloud VM; the repository stays on GitHub-hosted runners until the owner sets `CI_RUNNER`.
 - **Audits:** the AI Audit Toolkit's full set, repeated after material changes, with `audit-production` and `audit-security` before each major release.
