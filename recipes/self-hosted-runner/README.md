@@ -1,6 +1,6 @@
 # Self-hosted CI runner
 
-An optional, owner-managed Linux runner for trusted private repositories that exhaust their included GitHub Actions compute. Oracle Cloud Always Free ARM is the primary example; a paid Linux VM or a dedicated home machine works too. Runner location is independent of the [Standard or Budget-conscious strategy](../ci-strategy/README.md): choose when validation runs separately from where it runs. Required validation and user control over readiness/merge stay unchanged.
+An optional, owner-managed Linux runner for trusted private repositories, offered at setup for every private repository so that validation does not spend its included GitHub Actions compute. Two machine options are described: a [local Linux VM on the owner's Mac](#local-vm-on-the-owners-mac), the first choice when the Mac has room for it, and Oracle Cloud Always Free ARM. A paid Linux VM or a dedicated home machine works too, and a local and a cloud runner can [share one label](#local-and-cloud-runners-together) so that either picks up the job. Every repository stays on GitHub-hosted runners until its own runner shows Idle and the owner sets `CI_RUNNER`. Runner location is independent of the [Standard or Budget-conscious strategy](../ci-strategy/README.md): choose when validation runs separately from where it runs. Required validation and user control over readiness/merge stay unchanged.
 
 For execution improvements after runner adoption, use [CI execution performance](../ci-performance/README.md) with either CI strategy. Its [Kultomat case study](../ci-performance/case-study.md) records source-verified job/step timings and attribution limits. Results depend on the project and run conditions. This recipe provisions nothing automatically.
 
@@ -9,8 +9,8 @@ For execution improvements after runner adoption, use [CI execution performance]
 Each step links to the section that holds its details and caveats.
 
 1. Confirm the repository is private and trusted, and that a single-purpose Linux machine is acceptable: [Suitability and security](#suitability-and-security).
-2. Check current allowances and choose a machine: [Costs and machine options](#costs-and-machine-options). For Oracle, create the account, a budget alert and an SSH key: [step 1](#1-account-budget-and-access).
-3. Create the VM and install Docker and a `runner` user: [step 2](#2-create-the-vm), [step 3](#3-install-packages-and-create-the-runner-user). Adding a repository to an existing VM starts [here](#adding-another-repository-to-an-existing-runner-vm) instead.
+2. Check current allowances and choose a machine: [Costs and machine options](#costs-and-machine-options). For a local VM, follow [Local VM on the owner's Mac](#local-vm-on-the-owners-mac) instead of steps 1–2. For Oracle, create the account, a budget alert and an SSH key: [step 1](#1-account-budget-and-access).
+3. Create the VM and install Docker and a `runner` user: [step 2](#2-create-the-vm) (Oracle only), [step 3](#3-install-packages-and-create-the-runner-user). Adding a repository to an existing VM starts [here](#adding-another-repository-to-an-existing-runner-vm) instead.
 4. Register a runner for this repository with a unique label and install its service: [step 4](#4-register-per-repository-and-install-the-service).
 5. If the project runs Playwright, install its system libraries once: [step 5](#5-prepare-browser-libraries-once).
 6. Adapt the [combined workflow example](#adapt-the-combined-workflow) to the project's real suites.
@@ -39,6 +39,91 @@ Facts below were checked against the linked official pages on **2026-11-06**. Re
 | Budget alerts | Budgets are soft limits, not spending caps, and alerts may lag. A budget amount of 1 in the account currency is supported. [Budgets](https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/budgetsoverview.htm), [creating a budget](https://docs.oracle.com/en-us/iaas/Content/Billing/Tasks/create-budget.htm) |
 
 Choose a small paid ARM VM when predictable paid provisioning is preferable to waiting for Oracle capacity; for example, review [Hetzner Cloud](https://www.hetzner.com/cloud/) for current plans/architecture and availability (read **2026-11-06**; no price is promised here). A home Linux machine trades rental cost for power, connectivity and recovery work. Container actions and GitHub `services:` require Linux with Docker; macOS/Windows hosts do not fit this example ([runner requirements](https://docs.github.com/en/actions/reference/runners/self-hosted-runners), read **2026-11-06**).
+
+A local Linux VM on the owner's Mac adds no rental or billing account, only power, disk and the Mac's spare CPU and memory. It runs jobs only while the Mac is awake and online and the VM's disk is attached. The runner is registered inside the Linux VM, never on macOS itself, so the Linux requirement above still holds.
+
+## Local VM on the owner's Mac
+
+This section replaces Oracle steps 1–2. Afterwards, follow [steps 3–6](#3-install-packages-and-create-the-runner-user) inside the VM unchanged. On Apple Silicon the VM is Linux ARM64, like Oracle A1, so the ARM notes in this recipe apply. The example uses [Lima](https://lima-vm.io/docs/) **v2.3.1** (checked **2026-12-13**). Another VM tool works if it passes the same isolation checks. These are manual owner actions; an agent does not create the VM or change the Mac's settings.
+
+### Availability
+
+- Jobs routed to a local-only label run only while the Mac is awake, online and has the VM running. Otherwise they **stay queued** and do not fall back to GitHub-hosted runners; GitHub fails them after 24 hours ([routing](https://docs.github.com/en/actions/reference/runners/self-hosted-runners), read **2026-12-13**). A job that is running when the Mac sleeps, goes offline or loses the VM's disk is lost: start a new current-revision run.
+- On power, set macOS to keep the Mac from sleeping automatically while its display is off (System Settings → Battery or Energy; wording differs by model and version). `pmset -g` shows the active settings. A MacBook with its lid closed sleeps unless it runs as a desktop with power and an external display.
+- Before a trip or a long time with the Mac off, either clear `CI_RUNNER` (hosted fallback, which spends included compute) or rely on a [cloud runner that shares the label](#local-and-cloud-runners-together).
+
+### Isolation from the Mac
+
+Lima's defaults suit development, not running CI code. By default it mounts the Mac's home folder read-only into the guest, forwards every port the guest listens on to the Mac's `127.0.0.1` (a job's server on port 3000 would take the Mac's `localhost:3000`), and lets the guest reach services that listen only on the Mac's `127.0.0.1` through `host.lima.internal` ([usage](https://lima-vm.io/docs/usage/), [ports](https://lima-vm.io/docs/config/port/), [user-mode network](https://lima-vm.io/docs/config/network/user/), read **2026-12-13**). For a runner, all three must be off:
+
+- **Plain mode** (`--plain`, set only at creation) disables mounts, dynamic port forwarding, SSH agent forwarding, Rosetta, the guest agent and built-in containerd ([plain mode](https://lima-vm.io/docs/config/plain/), read **2026-12-13**). Do not add `static: true` port forwards for CI ports.
+- **`networkOpts.hostLoopback: false`** (Lima v2.3 or later, `vmType: vz` only, not with a `user-v2` network) refuses connections to `host.lima.internal`, while DNS and other outbound connections keep working ([user-mode network](https://lima-vm.io/docs/config/network/user/), read **2026-12-13**).
+- **LAN:** Lima's documentation does not say that the guest is kept off the home LAN, so assume it can reach it. Block the home LAN subnet inside the VM (below). Do not block Docker's bridge ranges or Lima's `192.168.5.0/24` network, which the jobs and the VM need.
+- Keep no SSH private keys, tokens, cloud credentials or production data in the VM, and administer it with `limactl shell`. The `docker` group gives root inside the VM, not on the Mac; the VM boundary is the isolation, so keep it single-purpose like any runner VM.
+
+### Create the VM
+
+Check the installed version first: the commands below need Lima v2.3 or later.
+
+```sh
+brew install lima
+limactl --version
+```
+
+To keep the VM's disk on an external drive, point Lima's home folder at it before creating anything. Lima keeps instances in `~/.lima` by default; `LIMA_HOME` changes that folder ([environment variables](https://lima-vm.io/docs/config/environment-variables/), read **2026-12-13**). A symlink also covers the login item, which may not see a shell variable. Keep the path short: Lima's sockets live under it.
+
+```sh
+mkdir -p /Volumes/<drive>/lima
+ln -s /Volumes/<drive>/lima ~/.lima   # only when ~/.lima does not exist yet
+```
+
+Create the VM with Ubuntu 24.04, matching the Oracle example. Size it from what the Mac can spare while you work, not from the defaults (4 CPUs, 4 GiB): start around half the cores and a quarter of the memory, then measure.
+
+```sh
+limactl create --name=ci-runner --plain \
+  --cpus=4 --memory=8 --disk=100 \
+  --set '.networkOpts.hostLoopback = false' \
+  template:ubuntu-24.04
+limactl start ci-runner
+du -sh ~/.lima/ci-runner    # the disk should be on the external drive
+```
+
+Check the isolation from the Mac before installing anything. Start a throwaway listener on the Mac (`python3 -m http.server 8765 --bind 127.0.0.1`) for the second check:
+
+```sh
+limactl shell ci-runner -- ls /Users                                       # expected: no such directory
+limactl shell ci-runner -- curl -sS --max-time 5 http://host.lima.internal:8765   # expected: refused
+limactl shell ci-runner -- getent hosts github.com                         # expected: an address
+```
+
+Then, inside the VM, block the home LAN (replace the subnet with the router's, for example `192.168.1.0/24`) and keep SSH open for `limactl shell`:
+
+```sh
+limactl shell ci-runner
+sudo apt-get update && sudo apt-get install -y ufw
+sudo ufw allow in 22/tcp
+sudo ufw deny out to <home-lan-subnet>
+sudo ufw enable
+```
+
+Confirm that a LAN device such as the router no longer answers from the VM and that `getent hosts github.com` still works. These rules cover the VM's own processes, which run the job steps. Container traffic (service containers, container actions) is routed before `ufw`'s rules and ignores them ([Docker and ufw](https://docs.docker.com/engine/network/packet-filtering-firewalls/), read **2026-12-13**). Treat the LAN block as covering job steps only; if containers must be kept off the LAN as well, add filtering that Docker's current documentation supports for container traffic rather than editing Docker's own rules.
+
+Start the VM at login (Lima v2.2 or later; it installs a LaunchAgent) and check it after a real restart:
+
+```sh
+limactl autostart enable ci-runner
+```
+
+([autostart](https://lima-vm.io/docs/usage/autostart/), read **2026-12-13**). If the external drive mounts after login, the VM can fail to start; check `limactl list` after a restart and start it by hand when needed. Then continue with [step 3](#3-install-packages-and-create-the-runner-user) inside `limactl shell ci-runner`, choosing **Linux / ARM64** in step 4.
+
+### Local and cloud runners together
+
+GitHub sends a job to any online, idle runner that carries every label in its `runs-on` ([routing](https://docs.github.com/en/actions/reference/runners/self-hosted-runners), [labels](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/use-in-a-workflow), read **2026-12-13**). Registering both the local VM and a cloud VM for the same repository with the same custom label therefore gives a pool: the local VM adds capacity while the Mac is on, and the cloud VM keeps jobs moving while it is off. The documentation does not say which idle runner wins, so either may run any job.
+
+- Give each runner its own name and the shared label; `CI_RUNNER` names that label. Set it only after **both** show Idle in this repository, or after the first one does if the second is added later.
+- Provision both identically: Playwright libraries, PostgreSQL client and any other owner-installed tool. A job must pass on whichever machine picks it up; the identity step's `runner_name` shows which one did.
+- Port and concurrency rules apply per machine: each runner still takes one job at a time.
+- An Oracle Always Free VM that rarely gets jobs can fall under its [idle reclamation](#costs-and-machine-options) rule. Watch its use after adding a local runner.
 
 ## Owner setup: Oracle example
 
@@ -211,11 +296,14 @@ Console issues below came from the supplied working setup; UI behavior and fraud
 - **`libatk-1.0.so.0` or other Chromium library missing:** provision the exact Playwright version's dependencies with the owner-run cache-Node command, verify the binary path, and rerun. Do not assume the distribution's Node package meets current tooling requirements. Recheck library/font compatibility after Playwright upgrades.
 - **Early database error in E2E:** a readiness probe before test database setup can emit an expected error in some projects. Confirm that the project's lifecycle explains it and all tests pass against the intended database. Do not dismiss unexplained errors merely because a later step is green.
 - **Queued/offline runner or canceled leftovers:** an offline configured label does not trigger fallback. After cancellation, inspect lingering app processes/ports and disk state before rerunning; do not kill other repositories' work blindly.
+- **Local runner offline or job lost:** the Mac slept, restarted, lost its network or the external drive, or the VM did not start at login. Check `limactl list`, start the VM, confirm the runner shows Idle, then start a new current-revision run. A recurring problem means the sleep setting or the autostart needs fixing, or the label needs a [cloud runner beside it](#local-and-cloud-runners-together).
+- **Port already in use on the Mac:** something forwards guest ports to the Mac, so the VM was not created with `--plain`. Plain mode can only be set at creation: delete the VM and create it again.
 - **Requested label but zero repository runners:** logs show `Requested labels: <label>` and `Waiting for a runner to pick up this job`, while this repository's runner list is empty. A variable alone does not register a runner, even if the VM serves another repository. Follow the existing-VM path and register for this repository, or clear `CI_RUNNER` and start a new run for hosted fallback. Do not wait for the 24-hour queue failure to fix registration.
 
 ## Acceptance checklist
 
 - [ ] Owner reviewed billing dates/sources, VM eligibility, aggregate allowances, a saved budget alert, SSH access and host/network isolation.
+- [ ] For a local VM: it was created with `--plain` and `hostLoopback: false`, the three isolation checks and the LAN block passed, its disk is where the owner intended, and it started on its own after a real restart of the Mac. The owner knows that local-only routing queues jobs while the Mac is off.
 - [ ] New runner shows **Idle in the target repository** before `CI_RUNNER` is set; its separate systemd service runs as `runner` and reconnects after a controlled reboot. Shared-VM ports and first-overlap memory/job time are checked.
 - [ ] A ready PR executes every mandatory suite. Check `runner_name`, architecture and environment in the job logs (or the job API's `runner_name`), not just the green badge; confirm the intended VM actually ran it.
 - [ ] Draft open/update/reopen skips the complete job in Budget-conscious mode, allocating no runner or PostgreSQL service; a skipped status is not validation evidence. Ready without a new commit starts full CI; the next commit requires its own successful result. Standard validates drafts fully.

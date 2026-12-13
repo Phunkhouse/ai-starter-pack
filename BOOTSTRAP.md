@@ -29,6 +29,7 @@ Report a concise plan and wait for my approval before changing anything. Include
 - the CI plan: current provider, triggers, required checks, branch protections, local/cloud differences and any merge queue, and how the chosen strategy (Standard when unspecified) would be applied without reducing pre-merge coverage or disabling security, migration or deployment workflows;
 - the scalability and cost relevance assessment, unless omitted, and whether you recommend running Planning now;
 - if the project has a web UI in React or Astro and subfloor-ui is not selected, an offer of it;
+- if the repository is private and self-hosted-runner is not selected, an offer of it: ask whether I already have a runner VM (local or cloud) to add this repository to, and keep CI on GitHub-hosted runners until this repository's runner shows Idle and I set `CI_RUNNER`;
 - if the project uses Vercel with Budget-conscious CI, an offer of vercel-deployment-budget after its preview-dependency review;
 - if the project uses the Vikunja queue (as a recipe or the MVP backlog), the owner steps from "For each new project" in recipes/vikunja-task-queue/README.md, even when the Vikunja instance already exists;
 - external integrations and repository secrets the owner must set up, the checks you would run, and any conflicts or product choices that need my input.

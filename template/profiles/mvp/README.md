@@ -27,6 +27,7 @@ A Sprint project that keeps going follows the [upgrade guide](UPGRADE.md) instea
 - **Offered with the first database migration:** [seed data](../../../recipes/seed-data/README.md).
 - **Offered at setup:** [scalability and cost planning](../../../recipes/scalability-planning/README.md) and [legal planning](../../../recipes/legal-planning/README.md).
 - **Offered at setup when the project has a web UI in React or Astro:** [Subfloor UI foundation](../../../recipes/subfloor-ui/README.md).
+- **Offered at setup when the repository is private:** [self-hosted runner](../../../recipes/self-hosted-runner/README.md), on a local VM on the owner's Mac or a cloud VM; the repository stays on GitHub-hosted runners until the owner sets `CI_RUNNER`.
 - **Audits:** risk-based. `audit-security` and `audit-correctness` after a significant feature, and `audit-production` with `audit-security` before the first real users. The same pair is the readiness review before moving to Production.
 
 ## When it is ready for Production
