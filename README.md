@@ -67,7 +67,7 @@ Every recipe except the stack recipe is optional. Each README holds that recipe'
 | Recipe | Use when | Brings | Sprint | MVP | Production |
 | --- | --- | --- | --- | --- | --- |
 | [Next.js full-stack](recipes/next-fullstack/README.md) | Stack recipe for a TypeScript Next.js app. | `files/`: CI workflow, ESLint, Prettier, `.nvmrc` | stack, without its CI step | stack | stack |
-| [CI strategy](recipes/ci-strategy/README.md) | Read at every Production setup. Standard is the default; Budget-conscious skips draft PR jobs until the user approves ready for review. | `examples/`: budget workflows; `AGENTS-section.md` for Budget-conscious | — | default | default |
+| [CI strategy](recipes/ci-strategy/README.md) | Read at every Production setup. Standard is the default; Budget-conscious skips draft PR jobs until the user approves ready for review. Optionally, documentation-only PRs skip the slow checks. | `examples/`: budget and documentation-only workflows; `AGENTS-section.md` for Budget-conscious | — | default | default |
 | [Claude PR review](recipes/claude-pr-review/README.md) | You want on-demand `@claude review` comments on GitHub PRs. | `files/`: workflow | — | opt-in | opt-in |
 | [Playwright E2E](recipes/playwright-e2e/README.md) | The project has browser tests and needs to choose a CI environment for them. | `files/`: container workflow | when needed | when needed | when needed |
 | [Scalability and cost planning](recipes/scalability-planning/README.md) | Most useful when databases, uploads, paid APIs, jobs or reliability needs shape early decisions. | `AGENTS-section.md`; uses the external `audit-scalability-cost` skill | — | offered at setup | offered at setup |

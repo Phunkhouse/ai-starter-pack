@@ -12,6 +12,7 @@ The governance profile is <Production (default) or MVP>.
 The stack recipe is <next-fullstack, or none>.
 The optional recipes are <any of: claude-pr-review, discovery, playwright-e2e, seed-data, subfloor-ui, test-ci-review, ci-performance, self-hosted-runner, vercel-deployment-budget, vikunja-task-queue; or none>.
 The CI strategy is <Standard (default) or Budget-conscious>.
+Documentation-only PRs run <the full suite (default) or only the checks that read documentation>.
 Legal planning is <enabled or omitted>.
 Scalability and cost planning is <offer (default), enabled or omitted>.
 For MVP: the backlog lives in <docs/BACKLOG.md, the Vikunja queue or GitHub issues>, and merges are done by <me | the agent once CI passes and I have approved>.
