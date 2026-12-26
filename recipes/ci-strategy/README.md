@@ -57,13 +57,13 @@ GitHub does not guarantee dispatch-order execution. Group separation does not pr
 
 ## Required checks must represent real validation
 
-GitHub can accept a skipped required job as successful. A workflow skipped by path filters or skip instructions can instead leave checks pending. Therefore the examples do not use workflow-level path exclusions or commit-message skipping. A ready docs-only PR gets the full suite by default; a draft docs-only PR follows the draft policy. Introduce narrower suites only as a separately reviewed project decision with explicit coverage and required-result handling.
+GitHub can accept a skipped required job as successful. A workflow skipped by path filters or skip instructions can instead leave checks pending. Therefore the examples do not use workflow-level path exclusions or commit-message skipping. A ready docs-only PR gets the full suite by default; a draft docs-only PR follows the draft policy. To run less for documentation, use the option in [Documentation-only changes](#documentation-only-changes-optional). Introduce any other narrower suite only as a separately reviewed project decision with explicit coverage and required-result handling.
 
 Budget-conscious skips validation jobs at job level while the PR is a draft, so no validation runner, container or failure-only job is started. The `ready_for_review` event starts full validation even without a new commit; every later ready-state `synchronize` event runs it again. Draft status means validation has not run, not that tests failed.
 
 GitHub can accept a skipped job as satisfying a required check. Draft PRs cannot merge, but **a skipped draft check is not proof of testing**. Before merging, inspect the current revision's ready-state workflow run and actual suite results; a green summary alone is insufficient. Required checks alone cannot distinguish skipped validation from successful testing. If stronger automated enforcement is needed, use a separately verified merge-queue policy or project-specific protection that requires actual validation. This recipe does not provide that extra enforcement.
 
-For multi-job workflows, skip both workers and the final result job on drafts. On ready or merge-group events, the final job still runs after worker failures using `if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)`. List every mandatory worker in `needs` and require every result to be `success`; `skipped`, `failure` and `cancelled` on those validation runs must fail the final result. Extend both dependency and result checks when adding a suite. Do not use `continue-on-error` for mandatory workers. Keep separate required outcomes for separate workflows; this example's `check` does not attest to E2E.
+For multi-job workflows, skip both workers and the final result job on drafts. On ready or merge-group events, the final job still runs after worker failures using `if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)`. List every mandatory worker in `needs` and require every result to be `success`; `skipped`, `failure` and `cancelled` on those validation runs must fail the final result, except for jobs the documentation-only option skipped. Extend both dependency and result checks when adding a suite. Do not use `continue-on-error` for mandatory workers. Keep separate required outcomes for separate workflows; this example's `check` does not attest to E2E.
 
 Configure branch protection or rulesets to require the actual final check names. The examples retain the original `check` and `playwright` names. In an existing project inspect the names GitHub reports, including matrix naming; use unique names and preserve any additional required security or deployment results. If renaming is necessary, generate the new result and coordinate the protection change before relying on it. Select GitHub Actions as the expected source when supported.
 
@@ -79,6 +79,39 @@ merge_group:
 Run the complete suites on that event. The budget examples' conditions allow non-PR events, so they validate the merge-group commit instead of trying to read a missing PR. The concurrency fallback separates merge-group refs from PR runs. Do not enable a merge queue until all required workflows support it.
 
 Check the target repository's plan and rules: GitHub branch protection and rulesets for private repositories require an eligible paid plan. Without enforceable protection, the merge requirement remains a human/agent procedure; this recipe cannot provide the same technical enforcement. Organization-required workflows may also impose additional runs that this recipe must preserve. Recheck compatibility when repository rules change.
+
+## Documentation-only changes (optional)
+
+When the owner chooses it, a PR that changes only documentation skips the slow checks. It works with either strategy. Every required check still reports a result, and any other changed file runs the full suite.
+
+1. **List the documentation paths.** The example uses `docs/` and Markdown files in the root. Include only files that no build, test, lint rule or page reads: Markdown or MDX that becomes website content is code. When a check starts reading a listed file, remove it from the list.
+2. **Keep the checks that read documentation**, such as Prettier's format check or a link checker. Otherwise a mistake reaches the main branch unseen and fails the next code PR.
+3. **Compare the whole PR, not its last commit.** The example compares GitHub's test merge with the target branch. A code PR whose latest commit changes only documentation therefore still runs everything. Moving a file into `docs/` counts as code. If the workflow checks out the PR's head instead, the example runs everything.
+4. **Run everything for other events**, including merge queues. If CI also runs on pushes to the main branch and skips documentation there, first confirm that each push is one squashed PR, and give each push its own concurrency group (`github.sha`). Otherwise a documentation merge can cancel the full run of the code merge before it.
+5. **Never use `paths` or `paths-ignore` on a workflow with a required check.** The check stays pending and blocks the merge.
+
+**One job:** adapt the [documentation-only example](examples/docs-only-ci.yml), which is the Next.js `ci.yml` with this option. The required `check` job always runs, and only its slow steps have a condition. For Budget-conscious, add the same step and conditions to the budget example.
+
+**Several jobs:** run the example's `files` step in a small first job with an output, and gate each slow job on it. In a separate workflow, such as Playwright's, add that first job there too:
+
+```yaml
+changes:
+  runs-on: ubuntu-latest
+  outputs:
+    code: ${{ steps.files.outputs.code }}
+  # Steps: the example's checkout and `files` step.
+test:
+  needs: changes
+  if: needs.changes.outputs.code == 'true'
+```
+
+A failed `changes` job also skips the jobs after it, and GitHub accepts skipped required jobs. So a final job that always runs must be a required check. Add `changes` to its `needs`, require `changes` to be `success`, and accept `skipped` from the slow jobs only when `code` is `false`. In every other case, require `success`. A slow job that also has a draft condition needs both conditions.
+
+Record the choice in `AGENTS.md`, after the CI strategy line:
+
+```markdown
+- Documentation-only PRs: when every changed file is in `<docs/ or a root Markdown file>`, CI runs only `<format:check>` and the required checks still pass. Any other file runs the full suite. If a check starts reading a listed file, remove it from the list in `<ci.yml>`.
+```
 
 ## Retry and state changes
 
@@ -108,9 +141,11 @@ Static YAML validation checks syntax and expressions; it cannot prove GitHub eve
 | Return a running ready PR to draft | Budget skips new validation jobs; the existing ready run may finish. Do not count the skipped status as testing evidence. |
 | Change ready → draft → ready rapidly without a new commit | The final ready event requests full validation; intervening draft events cannot cancel it. Inspect actual ready-state results for the current revision. |
 | Fail, cancel or time out a mandatory worker | Required final result does not pass, including in multi-job CI. |
-| Skip a mandatory worker in a ready/merge-group run | Required final result fails; the skipped worker cannot satisfy the final result. |
+| Skip a mandatory worker in a ready/merge-group run | Required final result fails; the skipped worker cannot satisfy the final result. The only exception is a documentation-only PR when that option is on. |
 | Rerun failed current ready CI | Uses the same revision and reruns validation; a stale revision or draft run does not substitute for the current ready run. |
-| Change only documentation | Ready PR still runs the full configured suite, with no indefinitely pending path-filtered check. |
+| Change only documentation | Ready PR still runs the full configured suite, with no indefinitely pending path-filtered check. With the documentation-only option, the slow checks are skipped, checks that read documentation run, and the PR can merge. |
+| With the documentation-only option: change documentation and code, or push a documentation commit to a code PR | The full suite runs. |
+| With the documentation-only option: the step or job that lists changed files fails | A required result fails; the skipped jobs cannot satisfy it. |
 | Push rapidly to two PRs | Obsolete runs of each workflow/PR are canceled; different PRs and CI/E2E do not cancel each other. |
 | Test merge queue, if enabled | Every required suite runs against the merge-group commit. |
 | Try merging with a failed/missing current check | Branch protection/ruleset blocks it for actors without bypass rights. |

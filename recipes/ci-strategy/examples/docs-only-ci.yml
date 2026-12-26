@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The test merge and both its parents, so the next step can compare the whole PR.
+          fetch-depth: 2
+      - name: Find out whether only documentation changed
+        id: files
+        env:
+          # Files that no build, test or page reads. Adapt this to the project.
+          DOCS: ^(docs/|[^/]+\.md$)
+        # Only a PR's test merge can count as documentation-only. Anything unclear counts as code.
+        run: |
+          code=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git rev-parse --verify --quiet HEAD^2 > /dev/null; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            other=$(grep -vE "$DOCS" <<< "$files" || [ $? = 1 ])
+            if [ -n "$files" ] && [ -z "$other" ]; then code=false; fi
+            echo "$files"
+          fi
+          echo "code: $code"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Always runs, because Prettier also checks Markdown.
+      - run: pnpm format:check
+      - if: steps.files.outputs.code == 'true'
+        run: pnpm lint
+      - if: steps.files.outputs.code == 'true'
+        run: pnpm typecheck
+      - if: steps.files.outputs.code == 'true'
+        run: pnpm run --if-present test
+      - if: steps.files.outputs.code == 'true'
+        run: pnpm build
