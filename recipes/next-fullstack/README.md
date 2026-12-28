@@ -41,6 +41,41 @@ A fixed LAN IP may change. If that becomes a problem, use a stable local hostnam
 - Test async Server Components via end-to-end tests; the Next.js Vitest guide does not support them directly.
 - Add real database integration tests for transactional and concurrency risks.
 
+## Visible version
+
+The core asks for a visible version once an app is used day to day. For a web app that deploys on every merge, a line such as `Version 0.1.150 · 87c2868 · 28 December 2026` does that without release steps: the major and minor version from `package.json`, the merged pull request's number, the commit and the day it was built. Two Next.js projects of the owner chose this format in December 2026.
+
+**Use it when** pull requests are squash-merged on GitHub, which ends the commit's first line with the pull request's number (`feat: … (#150)`), and the host gives the build its commit and message. Vercel does, as [system environment variables](https://vercel.com/docs/environment-variables/system-environment-variables); check that the project exposes them. **Do not use it** for packages or apps people install: they need a real version number and a Git tag for each release.
+
+1. Make the number in a function of its own, so it can be tested:
+
+   ```ts
+   // src/server/version.ts
+   export function versionNumber(packageVersion: string, commitMessage = '') {
+     const [major, minor] = packageVersion.split('.')
+     const [subject = ''] = commitMessage.split('\n')
+     const pullRequest = /\(#(\d+)\)$/.exec(subject.trim())?.[1]
+     return [major, minor, ...(pullRequest ? [pullRequest] : [])].join('.')
+   }
+   ```
+
+2. Write the values into the build in `next.config.ts`, so that a promoted older deployment shows its own version:
+
+   ```ts
+   env: {
+     BUILD_NUMBER: versionNumber(
+       packageJson.version,
+       process.env.VERCEL_GIT_COMMIT_MESSAGE,
+     ),
+     BUILD_COMMIT: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
+     BUILD_TIME: new Date().toISOString(),
+   },
+   ```
+
+3. Show them where a user can find them, such as at the end of the settings screen. When the repository is public, link the line to the commit. Without a commit, as in a local build, show only the number and the day; never guess.
+4. Test the number with a squash commit (`0.1.150`), one with more `(#9)` references in its body (`0.1.150`), a revert, `Revert "feat: … (#150)" (#152)` (`0.1.152`), and a commit without a pull request or without a message (`0.1`).
+5. Fill in "Versions" in the project's `docs/runbook.md`, and say there what the number does not tell. It can go down when an older pull request is merged after a newer one, so the day tells which build is newer. Numbers of pull requests that do not deploy are skipped. It promises nothing about compatibility. The owner changes the major or minor for a big step.
+
 ## References to check when applying
 
 - The guide paths above were verified in an installed Next.js 16 package: `01-app/03-api-reference/05-config/03-eslint.md`, `01-app/02-guides/sass.md` and `01-app/02-guides/testing/vitest.md` under `node_modules/next/dist/docs/`. Find their equivalents in the target project; do not assume the same paths exist in a later version.
