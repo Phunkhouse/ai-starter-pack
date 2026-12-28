@@ -50,6 +50,7 @@ These apply whatever the profile. Record the ones that apply under Governance.
 | Handles money         | Amounts computed on the server, idempotent operations, tests for rounding and failures.                   |
 | Has sign-in           | Authorization checked on the server for every route, and tests that one user cannot reach another's data. |
 | Has real users        | Backups with a tested restore, error monitoring and a rollback path.                                      |
+| Is used day to day    | A visible version that changes with each release and leads to its commit, even with a single user.        |
 | Is publicly reachable | Dependency and secret scanning, rate limits on endpoints open to abuse, security headers.                 |
 
 ## Git remote

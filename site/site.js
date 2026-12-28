@@ -6,13 +6,14 @@
     { for: 'Weeks to months of discovery and iteration.', tone: 'coral', icon: 'b-m',
       adds: 'An assumptions register with how each gets confirmed, one backlog, decision records for hard-to-reverse choices, risk-based tests, independent CI before merge and a written deploy. Moves to Production with an upgrade guide.' },
     { for: 'Long-lived applications people depend on.', tone: 'leaf', icon: 'b-p',
-      adds: 'A full SPEC, design and decision records, milestones with acceptance checks, independent CI on every PR before merge, and one PR at a time that the owner merges.' }
+      adds: 'A full SPEC, design and decision records, milestones with acceptance checks, a visible version for every release, independent CI on every PR before merge, and one PR at a time that the owner merges.' }
   ];
   const RISKS = [
     ['Stores personal data', 'Only the data it needs, server-side access checks, no personal data in logs, seeds or tests.'],
     ['Handles money', 'Amounts computed on the server, idempotent operations, tests for rounding and failures.'],
     ['Has sign-in', 'Authorization checked on the server for every route, and tests that one user cannot reach another’s data.'],
     ['Has real users', 'Backups with a tested restore, error monitoring and a rollback path.'],
+    ['Is used day to day', 'A visible version that changes with each release and leads to its commit, even with a single user.'],
     ['Is publicly reachable', 'Dependency and secret scanning, rate limits on endpoints open to abuse, security headers.']
   ];
   const RISK_ON = [2, 3];

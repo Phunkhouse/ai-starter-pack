@@ -28,6 +28,10 @@
 - Prefer role-based queries in UI tests. Do not use fixed sleeps to make tests pass.
 - Explain meaningful dependency, schema and architecture decisions in the change description; record lasting trade-offs in `docs/decisions/`.
 
+## Releases
+
+- The risk trigger "Is used day to day" always applies, even before the first user. Document where the version is set and shown, when it changes and how to find its commit in `docs/runbook.md`, or in `README.md` when there is no runbook.
+
 ## Pull requests
 
 - Inspect schema, configuration and operational changes for owner actions such as database migrations, service restarts or steps on a separate machine. When actions are required, put a `> [!IMPORTANT]` block at the very top of the PR description and repeat the actions in the chat handoff. Omit the block when no action is needed.
