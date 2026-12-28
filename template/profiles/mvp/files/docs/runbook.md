@@ -12,7 +12,7 @@ How this project is deployed and operated. Only verified commands; mark anything
 
 ## Versions
 
-<Once someone uses the app day to day, even only the owner: where the version is set and shown, when it changes, and how to find its commit. Installed apps: a new number for every release that changes the app, in one place, with a Git tag. Websites: the commit or deploy date is enough, unless releases are announced.>
+<Once someone uses the app day to day, even only the owner: where the version is set and shown, when it changes, and how to find its commit. Installed apps: a new number for every release that changes the app, in one place, with a Git tag. Websites: the commit or deploy date is enough, unless releases are announced; the starter pack's Next.js recipe has a readable example, "Visible version".>
 
 ## Roll back
 
