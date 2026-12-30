@@ -10,7 +10,7 @@ The target repository is at <absolute path to the new repository>.
 Its Git remote is <SSH URL with my host alias, e.g. git@github-work:owner/repo.git>.
 The governance profile is <Production (default) or MVP>.
 The stack recipe is <next-fullstack, or none>.
-The optional recipes are <any of: claude-pr-review, discovery, home-screen-app, playwright-e2e, seed-data, subfloor-ui, test-ci-review, ci-performance, self-hosted-runner, vercel-deployment-budget, vikunja-task-queue; or none>.
+The optional recipes are <any of: claude-pr-review, discovery, home-screen-app, playwright-e2e, seed-data, subfloor-ui, test-ci-review, ci-performance, self-hosted-runner, vercel-deployment-budget, vikunja-task-queue, web-fonts; or none>.
 The CI strategy is <Standard (default) or Budget-conscious>.
 Documentation-only PRs run <the full suite (default) or only the checks that read documentation>.
 Legal planning is <enabled or omitted>.
